@@ -48,13 +48,14 @@ check_homebrew() {
 check_bundle() {
   has brew || return 0
   local brewfile
-  while IFS= read -r brewfile; do
+  # Read the list on fd 3: brew bundle reads stdin and would eat the list.
+  while IFS= read -r brewfile <&3; do
     if brew bundle check --no-upgrade --file="$brewfile" >/dev/null 2>&1; then
       check_ok "packages of $(basename "$brewfile") are installed"
     else
       check_fail "packages of $(basename "$brewfile") are missing (run: dots brew)"
     fi
-  done < <(dots_brewfiles)
+  done 3< <(dots_brewfiles)
 }
 
 check_tools() {

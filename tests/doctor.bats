@@ -87,3 +87,10 @@ doctor_fn() {
   run doctor_fn check_links
   [[ "${lines[0]}" == ok* ]] || false
 }
+
+@test "bundle check covers every Brewfile even when brew reads stdin" {
+  printf '#!/bin/sh\ncat >/dev/null\nexit 0\n' >"$STUBS/brew"
+  chmod +x "$STUBS/brew"
+  run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_bundle" </dev/null
+  [[ "$output" == *"Brewfile.macos"* ]] || false
+}

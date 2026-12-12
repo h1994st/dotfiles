@@ -85,3 +85,23 @@ stub() {
   run env PATH="/usr/bin:/bin" bash "$REPO_ROOT/scripts/pwndbg.sh" --dry
   [ "$status" -eq 2 ]
 }
+
+# stdin_brew: a brew stub that reads all of stdin (as brew bundle does).
+stdin_brew() {
+  printf '#!/bin/sh\ncat >/dev/null\necho "brew $*"\n' >"$STUBS/brew"
+  chmod +x "$STUBS/brew"
+}
+
+@test "brew installs every Brewfile even when brew reads stdin" {
+  stdin_brew
+  run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash "$REPO_ROOT/scripts/brew.sh" </dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--file=$REPO_ROOT/Brewfile "* || "$output" == *"--file=$REPO_ROOT/Brewfile"$'\n'* ]] || false
+  [[ "$output" == *"Brewfile.macos"* ]] || false
+}
+
+@test "brew does not upgrade without --upgrade" {
+  run bash "$REPO_ROOT/scripts/brew.sh" -n
+  [[ "$output" == *"--no-upgrade"* ]] || false
+  [[ "$output" != *"brew upgrade"* ]] || false
+}
