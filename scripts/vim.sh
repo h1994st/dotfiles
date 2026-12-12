@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
-# dots vim [-n]: install the Vim plugins of vim-plugins.txt, each at its pinned
-# commit, in Vim's package folder ~/.vim/pack/dots/start/.
+# dots vim [-n] [--migrate]: install the Vim plugins of vim-plugins.txt, each
+# at its pinned commit, in Vim's package folder ~/.vim/pack/dots/start/.
+# --migrate: first move an old setup (~/.vimrc, and ~/.vim if it is a clone of
+# vim-conf) to the backup folder, then link and install. Without --migrate,
+# an old vim-conf setup is not changed.
 set -euo pipefail
 # shellcheck source=scripts/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 dots_parse_flags "$@"
-dots_no_args "dots vim"
+migrate=0
+for arg in ${DOTS_ARGS[@]+"${DOTS_ARGS[@]}"}; do
+  case "$arg" in
+    --migrate) migrate=1 ;;
+    *) printf 'dots vim: unknown option: %s\n' "$arg" >&2; exit 2 ;;
+  esac
+done
+dry_flag=()
+[ "$DOTS_DRY_RUN" = 1 ] && dry_flag=(-n)
 
 start="$HOME/.vim/pack/dots/start"
 list="$DOTS_REPO/vim-plugins.txt"
@@ -74,6 +85,34 @@ install() {
   helptags "$dir"
 }
 
+# move_to_backup PATH SHOWN: move PATH (a file, folder, or symlink) to the
+# backup folder of this run.
+backup_root="$(dots_backup_root)"
+move_to_backup() {
+  changes=$((changes + 1))
+  say backup "$2"
+  if [ "$DOTS_DRY_RUN" != 1 ]; then
+    mkdir -p "$(dirname "$backup_root/${1#"$HOME/"}")"
+    mv "$1" "$backup_root/${1#"$HOME/"}"
+  fi
+}
+
+if [ "$migrate" = 1 ]; then
+  if [ -e "$HOME/.vimrc" ] || [ -L "$HOME/.vimrc" ]; then
+    # shellcheck disable=SC2088 # a literal ~ for display
+    move_to_backup "$HOME/.vimrc" "~/.vimrc"
+  fi
+  if dots_is_vim_conf "$HOME/.vim"; then
+    # shellcheck disable=SC2088 # a literal ~ for display
+    move_to_backup "$HOME/.vim" "~/.vim (old vim-conf setup)"
+  fi
+  bash "$DOTS_REPO/scripts/link.sh" ${dry_flag[@]+"${dry_flag[@]}"}
+elif dots_is_vim_conf "$HOME/.vim"; then
+  # shellcheck disable=SC2088 # a literal ~ for display
+  dots_log skip "~/.vim: old vim-conf setup (run: dots vim --migrate)"
+  exit 0
+fi
+
 if [ ! -f "$list" ]; then
   dots_log fail "missing $list"
   exit 1
@@ -91,18 +130,12 @@ done 3<"$list"
 
 # Plugin folders that are not in the list go to the backup folder.
 if [ -d "$start" ]; then
-  backup_root="$(dots_backup_root)"
   for dir in "$start"/*; do
     [ -e "$dir" ] || continue
     name="$(basename "$dir")"
     case "$names" in *" $name "*) continue ;; esac
-    changes=$((changes + 1))
     # shellcheck disable=SC2088 # a literal ~ for display
-    say backup "~/.vim/pack/dots/start/$name"
-    if [ "$DOTS_DRY_RUN" != 1 ]; then
-      mkdir -p "$backup_root/.vim/pack/dots/start"
-      mv "$dir" "$backup_root/.vim/pack/dots/start/$name"
-    fi
+    move_to_backup "$dir" "~/.vim/pack/dots/start/$name"
   done
 fi
 

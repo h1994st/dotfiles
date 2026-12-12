@@ -11,6 +11,15 @@ dots_no_args "dots link"
 backup_root="$(dots_backup_root)"
 changes=0
 
+# An old vim-conf setup in ~/.vim: do not touch it. Only dots vim --migrate
+# replaces it.
+old_vim=0
+if dots_is_vim_conf "$HOME/.vim"; then
+  old_vim=1
+  # shellcheck disable=SC2088 # a literal ~ for display
+  dots_log skip "~/.vim: old vim-conf setup (run: dots vim --migrate)"
+fi
+
 # say TAG TEXT: log one action, with "would" in front in a dry run.
 say() {
   if [ "$DOTS_DRY_RUN" = 1 ]; then
@@ -25,6 +34,10 @@ while IFS= read -r source; do
   target="$HOME/$rel"
   # shellcheck disable=SC2088 # a literal ~ for display
   shown="~/$rel"
+
+  if [ "$old_vim" = 1 ]; then
+    case "$rel" in .vim/*) continue ;; esac
+  fi
 
   if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
     continue

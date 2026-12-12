@@ -96,3 +96,46 @@ vimsh() {
   run "$DOTS" help
   [[ "$output" == *"vim "* ]] || false
 }
+
+@test "old vim-conf setup is not touched by dots vim" {
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  make_vim_conf_home
+  run vimsh
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--migrate"* ]] || false
+  [ ! -e "$HOME/.vim/pack" ]
+}
+
+@test "migrate moves the old setup and installs the new one" {
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  mkdir -p "$DOTS_REPO/home/.vim"
+  printf 'new\n' >"$DOTS_REPO/home/.vim/vimrc"
+  make_vim_conf_home
+  run vimsh --migrate
+  [ "$status" -eq 0 ]
+  [ ! -e "$HOME/.vimrc" ]
+  [ ! -L "$HOME/.vimrc" ]
+  [ "$(cat "$HOME"/.dotfiles-backup/*/.vim/vimrc)" = "old" ]
+  [ -L "$(echo "$HOME"/.dotfiles-backup/*/.vimrc)" ]
+  [ "$(readlink "$HOME/.vim/vimrc")" = "$DOTS_REPO/home/.vim/vimrc" ]
+  [ "$(git -C "$START/p" rev-parse HEAD)" = "$PLUGIN_C1" ]
+}
+
+@test "migrate dry run changes nothing" {
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  make_vim_conf_home
+  run vimsh --migrate -n
+  [ "$status" -eq 0 ]
+  [[ "$output" == *would* ]] || false
+  [ "$(cat "$HOME/.vim/vimrc")" = "old" ]
+  [ -L "$HOME/.vimrc" ]
+}
+
+@test "migrate moves a vimrc that is not from vim-conf" {
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  printf 'distro\n' >"$HOME/.vimrc"
+  run vimsh --migrate
+  [ "$status" -eq 0 ]
+  [ ! -e "$HOME/.vimrc" ]
+  [ "$(cat "$HOME"/.dotfiles-backup/*/.vimrc)" = "distro" ]
+}

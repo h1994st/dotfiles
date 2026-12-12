@@ -45,3 +45,12 @@ write_plugin_list() {
   printf '# name url commit\n' >"$DOTS_REPO/vim-plugins.txt"
   printf '%s\n' "$@" >>"$DOTS_REPO/vim-plugins.txt"
 }
+
+# make_vim_conf_home: the old setup. ~/.vim is a clone of vim-conf with a
+# vimrc that says "old", and ~/.vimrc is the relative symlink .vim/vimrc.
+make_vim_conf_home() {
+  git init -q "$HOME/.vim"
+  git -C "$HOME/.vim" remote add origin https://github.com/x/vim-conf.git
+  printf 'old\n' >"$HOME/.vim/vimrc"
+  ln -s .vim/vimrc "$HOME/.vimrc"
+}
