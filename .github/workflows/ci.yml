@@ -1,0 +1,41 @@
+# Run the same commands as on a machine: `just lint` and `just test`.
+# The tests run on Linux and on macOS, with a temporary HOME.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y just shellcheck
+          npm install --global prettier
+      - run: just lint
+
+  test-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y just bats zsh
+      - run: just test
+
+  test-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the tools
+        run: brew install just bats-core
+      - run: just test
