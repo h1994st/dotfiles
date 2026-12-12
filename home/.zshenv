@@ -3,6 +3,10 @@
 # it to environment variables, and never print anything here.
 # Put machine variables in ~/.zshenv.local (Git does not track it).
 
+# Ubuntu: do not let /etc/zsh/zshrc run compinit. oh-my-zsh or ~/.zshrc runs
+# it later, and the global run stops on the Homebrew folders.
+skip_global_compinit=1
+
 # Each folder only once in PATH and FPATH, so the file can run many times.
 typeset -U path fpath
 
