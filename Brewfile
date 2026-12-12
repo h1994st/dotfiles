@@ -51,3 +51,5 @@ cask "claude-code@latest"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
 tap "h1994st/tap"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
