@@ -57,10 +57,6 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 
 # ---- Tool hooks --------------------------------------------------------------
-if (( $+commands[ngrok] )); then
-  eval "$(SHELL=${commands[zsh]:-/bin/zsh} ngrok completion)"
-fi
-
 if (( $+commands[fnm] )); then
   eval "$(fnm env --use-on-cd --shell zsh)"
   eval "$(fnm completions --shell zsh)"

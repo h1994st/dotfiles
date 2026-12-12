@@ -49,3 +49,8 @@ clean_zsh() {
   run grep -c SSLKEYLOGFILE "$REPO_ROOT/home/.zshrc"
   [ "$output" = "0" ]
 }
+
+@test "no ngrok in zshrc" {
+  run grep -c ngrok "$REPO_ROOT/home/.zshrc"
+  [ "$output" = "0" ]
+}
