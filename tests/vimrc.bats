@@ -82,9 +82,13 @@ fake_theme() {
 }
 
 @test "normal files keep undo history when TMPDIR is not set" {
-  mkdir -p "$HOME/work"
-  env -u TMPDIR HOME="$HOME" vim -i NONE -X --not-a-term -c 'call setline(1, "x")' -c 'w' -c 'qa!' "$HOME/work/f.txt" </dev/null >/dev/null 2>&1
-  [ -n "$(ls -A "$HOME/.vim/undo")" ]
+  # Run the write event for a path outside each temp folder. (The test HOME
+  # itself is in /tmp on Linux.)
+  local out="$BATS_TEST_TMPDIR/out"
+  env -u TMPDIR HOME="$HOME" vim -i NONE -X --not-a-term \
+    -c 'doautocmd BufWritePre /srv/dots-test/f.txt' \
+    -c "redir! > $out" -c 'silent echo &undofile' -c 'redir END' -c 'qa!' </dev/null >/dev/null 2>&1
+  [ "$(tr -d '\n' <"$out")" = "1" ]
 }
 
 @test "status line ends with a space, not a backslash" {
