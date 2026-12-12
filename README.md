@@ -1,4 +1,23 @@
-# dotfiles
+<p align="center">
+  <img src="assets/dotfiles.svg" alt="dotfiles icon" width="128" height="128">
+</p>
+
+<h1 align="center">dotfiles</h1>
+
+<p align="center">
+  <strong>My shell, terminal and editor setup for macOS and Linux, linked by one command.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/h1994st/dotfiles/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/h1994st/dotfiles/ci.yml?branch=main&label=CI" alt="CI status"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS%20%7C%20Linux-supported-4b5563" alt="macOS and Linux">
+  <img src="https://img.shields.io/badge/zsh-oh--my--zsh-89b4fa" alt="zsh with oh-my-zsh">
+  <img src="https://img.shields.io/badge/Vim-pinned%20plugins-a6e3a1" alt="Vim with pinned plugins">
+  <img src="https://img.shields.io/badge/theme-Catppuccin%20Mocha-cba6f7" alt="Catppuccin Mocha theme">
+</p>
 
 This repository keeps my shell, terminal, editor, and Git configuration. It
 also has the scripts that prepare a new macOS or Linux machine.
