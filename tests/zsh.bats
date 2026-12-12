@@ -36,13 +36,13 @@ clean_zsh() {
 
 @test "local bin is on PATH" {
   run clean_zsh -ic 'echo $PATH'
-  [[ "$output" == *"$HOME/.local/bin"* ]]
+  [[ "$output" == *"$HOME/.local/bin"* ]] || false
 }
 
 @test "no llvm on PATH on macOS" {
   [ "$(uname -s)" = Darwin ] || skip "macOS only"
   run env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=dumb zsh -ic 'echo $PATH'
-  [[ "$output" != *"/opt/llvm/bin"* ]]
+  [[ "$output" != *"/opt/llvm/bin"* ]] || false
 }
 
 @test "no SSLKEYLOGFILE in repo" {

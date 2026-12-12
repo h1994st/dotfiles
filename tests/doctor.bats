@@ -24,8 +24,8 @@ doctor_fn() {
 @test "links ok after link" {
   bash "$DOTS_REPO/scripts/link.sh" >/dev/null
   run doctor_fn check_links
-  [[ "${lines[0]}" == ok* ]]
-  [[ "$output" == *"fails=0"* ]]
+  [[ "${lines[0]}" == ok* ]] || false
+  [[ "$output" == *"fails=0"* ]] || false
 }
 
 @test "regular file instead of link fails" {
@@ -33,36 +33,36 @@ doctor_fn() {
   rm "$HOME/.a"
   printf 'x\n' >"$HOME/.a"
   run doctor_fn check_links
-  [[ "${lines[0]}" == fail* ]]
-  [[ "${lines[0]}" == *"~/.a"* ]]
-  [[ "$output" == *"fails=1"* ]]
+  [[ "${lines[0]}" == fail* ]] || false
+  [[ "${lines[0]}" == *"~/.a"* ]] || false
+  [[ "$output" == *"fails=1"* ]] || false
 }
 
 @test "linux needs llvm clang" {
   run env DOTS_OS=linux PATH="$STUBS:$BATS_TEST_TMPDIR/other:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_llvm_path"
-  [[ "$output" == fail* ]]
+  [[ "$output" == fail* ]] || false
   run env DOTS_OS=linux PATH="$STUBS:$LLVM/bin:$BATS_TEST_TMPDIR/other:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_llvm_path"
-  [[ "$output" == ok* ]]
+  [[ "$output" == ok* ]] || false
 }
 
 @test "macos rejects llvm on PATH" {
   run env DOTS_OS=darwin PATH="$STUBS:$LLVM/bin:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_llvm_path"
-  [[ "$output" == fail* ]]
+  [[ "$output" == fail* ]] || false
   run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_llvm_path"
-  [[ "$output" == ok* ]]
+  [[ "$output" == ok* ]] || false
 }
 
 @test "missing git email warns" {
   run env GIT_CONFIG_NOSYSTEM=1 bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_git_email; echo fails=\$DOCTOR_FAILS"
-  [[ "${lines[0]}" == warn* ]]
-  [[ "$output" == *"fails=0"* ]]
+  [[ "${lines[0]}" == warn* ]] || false
+  [[ "$output" == *"fails=0"* ]] || false
 }
 
 @test "vim-conf clone warns" {
   git init -q "$HOME/.vim"
   git -C "$HOME/.vim" remote add origin https://github.com/x/vim-conf.git
   run doctor_fn check_vim_conf
-  [[ "${lines[0]}" == warn* ]]
+  [[ "${lines[0]}" == warn* ]] || false
 }
 
 @test "doctor exits 1 on a failure" {

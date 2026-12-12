@@ -22,7 +22,7 @@ check() {
   printf 'cd /Users/someone/x\n' >"$DIR/f"
   run check "$DIR"
   [ "$status" -eq 1 ]
-  [[ "$output" == *"/Users/"* ]]
+  [[ "$output" == *"/Users/"* ]] || false
 }
 
 @test "home path fails" {

@@ -17,7 +17,7 @@ link() {
   [ -L "$HOME/.a" ]
   [ "$(readlink "$HOME/.a")" = "$DOTS_REPO/home/.a" ]
   [ "$(readlink "$HOME/.config/x/y")" = "$DOTS_REPO/home/.config/x/y" ]
-  [[ "$output" == *"~/.a (new)"* ]]
+  [[ "$output" == *"~/.a (new)"* ]] || false
 }
 
 @test "existing file is backed up" {
@@ -26,7 +26,7 @@ link() {
   [ "$status" -eq 0 ]
   [ "$(cat "$HOME"/.dotfiles-backup/*/.a)" = "old" ]
   [ -L "$HOME/.a" ]
-  [[ "$output" == *"backup  ~/.a"* ]]
+  [[ "$output" == *"backup  ~/.a"* ]] || false
 }
 
 @test "existing symlink elsewhere is moved, not followed" {
@@ -65,7 +65,7 @@ link() {
   printf 'old\n' >"$HOME/.a"
   run link -n
   [ "$status" -eq 0 ]
-  [[ "$output" == *would* ]]
+  [[ "$output" == *would* ]] || false
   [ ! -L "$HOME/.a" ]
   [ "$(cat "$HOME/.a")" = "old" ]
   [ ! -e "$HOME/.config/x/y" ]

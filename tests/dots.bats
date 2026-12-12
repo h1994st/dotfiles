@@ -25,14 +25,14 @@ setup() {
   run "$DOTS" help
   [ "$status" -eq 0 ]
   for cmd in update link doctor brew rustup pwndbg cd help; do
-    [[ "$output" == *"$cmd"* ]]
+    [[ "$output" == *"$cmd"* ]] || false
   done
 }
 
 @test "unknown subcommand fails" {
   run "$DOTS" nope
   [ "$status" -eq 2 ]
-  [[ "$output" == *"unknown command: nope"* ]]
+  [[ "$output" == *"unknown command: nope"* ]] || false
 }
 
 @test "dots_os honors DOTS_OS" {
@@ -44,16 +44,16 @@ setup() {
 @test "dots_run in dry run prints and does not run" {
   run env DOTS_DRY_RUN=1 bash -c "source '$REPO_ROOT/scripts/lib.sh'; dots_run touch '$BATS_TEST_TMPDIR/x'"
   [ "$status" -eq 0 ]
-  [[ "$output" == *would* ]]
-  [[ "$output" == *touch* ]]
+  [[ "$output" == *would* ]] || false
+  [[ "$output" == *touch* ]] || false
   [ ! -e "$BATS_TEST_TMPDIR/x" ]
 }
 
 @test "dots_brewfiles on linux has only Brewfile" {
   run env DOTS_OS=linux bash -c "source '$REPO_ROOT/scripts/lib.sh'; dots_brewfiles"
   [ "${#lines[@]}" -eq 1 ]
-  [[ "${lines[0]}" == */Brewfile ]]
+  [[ "${lines[0]}" == */Brewfile ]] || false
   run env DOTS_OS=darwin bash -c "source '$REPO_ROOT/scripts/lib.sh'; dots_brewfiles"
   [ "${#lines[@]}" -eq 2 ]
-  [[ "${lines[1]}" == */Brewfile.macos ]]
+  [[ "${lines[1]}" == */Brewfile.macos ]] || false
 }
