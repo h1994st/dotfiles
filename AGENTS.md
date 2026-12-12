@@ -34,6 +34,9 @@ Read `README.md` for the commands.
 - In a bats test, end each `[[ ... ]]` check with `|| false`. With bash 3.2,
   bats ignores a failing `[[ ... ]]` that is not the last line of the test.
 - On macOS, do not put Homebrew `llvm` on `PATH`. On Linux, put it on `PATH`.
+- Put environment variables and `PATH` in `home/.zshenv`, and keep it silent.
+  Put interactive settings (oh-my-zsh, aliases, completion, fnm) in
+  `home/.zshrc`.
 - Do not commit `docs/superpowers/` or `.superpowers/`. They are local work
   files.
 

@@ -58,13 +58,28 @@ the symlink.
 `dots update` stops if the repository has local changes. Commit or stash the
 changes, then run the command again.
 
+## zsh files
+
+- `.zshenv`: every zsh reads this file, also scripts and `ssh host cmd`. It
+  sets the environment: `PATH`, Homebrew, locale, and `EDITOR`. It must not
+  print text.
+- `.zshrc`: only interactive shells read this file. It loads oh-my-zsh, the
+  aliases, completion, and fnm.
+- `.zprofile`: the repository does not keep this file. Other installers, for
+  example Docker Desktop, write to it.
+
+On macOS, `/etc/zprofile` changes the `PATH` order in login shells after
+`.zshenv`. Thus `.zshrc` puts the tool folders in front of `PATH` again.
+
 ## Settings for one machine
 
 Some settings are different on each machine. Put these settings in local
 files. Git does not track these files.
 
-- `~/.zshrc.local`: `.zshrc` loads this file last. Put machine variables and
-  machine `PATH` changes here.
+- `~/.zshenv.local`: `.zshenv` loads this file last. Put machine environment
+  variables and machine `PATH` changes here.
+- `~/.zshrc.local`: `.zshrc` loads this file last. Put machine aliases and
+  other settings for interactive shells here.
 - `~/.gitconfig.local`: `.gitconfig` includes this file. Put `user.name`,
   `user.email`, and machine credential helpers here.
 

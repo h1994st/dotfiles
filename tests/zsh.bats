@@ -64,3 +64,39 @@ clean_zsh() {
   [ -n "$local_line" ]
   [ "$brew_line" -lt "$local_line" ]
 }
+
+@test "non-interactive zsh gets the environment from zshenv" {
+  run clean_zsh -c 'echo "EDITOR=$EDITOR GOPATH=$GOPATH"; print -l $path'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"EDITOR=vim GOPATH=$HOME/GoWorkspace"* ]] || false
+  [[ "$output" == *"$HOME/.local/bin"* ]] || false
+  if [ -x /opt/homebrew/bin/brew ]; then
+    [[ "$output" == *"/opt/homebrew/bin"* ]] || false
+  fi
+}
+
+@test "zshenv.local is sourced in a non-interactive zsh" {
+  printf 'export DOTS_ENV_LOCAL_TEST=yes\n' >"$HOME/.zshenv.local"
+  run clean_zsh -c 'echo $DOTS_ENV_LOCAL_TEST'
+  [ "$output" = "yes" ]
+}
+
+@test "login shell on macOS keeps Homebrew before /usr/bin" {
+  [ -x /opt/homebrew/bin/brew ] || skip "needs Homebrew in /opt/homebrew"
+  run clean_zsh -lic 'print -l $path'
+  brew_line=$(printf '%s\n' "$output" | grep -nx '/opt/homebrew/bin' | head -1 | cut -d: -f1)
+  usr_line=$(printf '%s\n' "$output" | grep -nx '/usr/bin' | head -1 | cut -d: -f1)
+  [ -n "$brew_line" ]
+  [ "$brew_line" -lt "$usr_line" ]
+}
+
+@test "zshenv prints nothing" {
+  run --separate-stderr clean_zsh -c true
+  [ -z "$output" ]
+  [ -z "$stderr" ]
+}
+
+@test "no SSLKEYLOGFILE in zshenv" {
+  run grep -c SSLKEYLOGFILE "$REPO_ROOT/home/.zshenv"
+  [ "$output" = "0" ]
+}
