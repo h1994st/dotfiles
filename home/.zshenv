@@ -53,6 +53,8 @@ export LC_CTYPE=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 export LANG=en_US.UTF-8
 export EDITOR='vim'
+# sudoedit opens Vim with the owner's vimrc, and makes no root-owned files.
+export SUDO_EDITOR='vim'
 export GOPATH=$HOME/GoWorkspace
 
 if [[ -f $HOME/.zshenv.local ]]; then

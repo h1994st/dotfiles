@@ -48,7 +48,11 @@ fi
 # 2. Symlinks
 bash "$scripts/link.sh" ${dry_flag[@]+"${dry_flag[@]}"}
 
-# 3. Homebrew packages
+# 3. Vim plugins (a failure does not stop the update; the doctor reports it)
+bash "$scripts/vim.sh" ${dry_flag[@]+"${dry_flag[@]}"} ||
+  dots_log vim "some plugins failed; see above"
+
+# 4. Homebrew packages
 brew_args=(${dry_flag[@]+"${dry_flag[@]}"})
 [ "$all" = 1 ] && brew_args+=(--upgrade)
 bash "$scripts/brew.sh" ${brew_args[@]+"${brew_args[@]}"}
@@ -58,12 +62,12 @@ if [ "$DOTS_DRY_RUN" = 1 ] && [ "$all" = 1 ]; then
   done < <(brew outdated 2>/dev/null || true)
 fi
 
-# 4. oh-my-zsh (omz is a zsh function, so run it in an interactive zsh)
+# 5. oh-my-zsh (omz is a zsh function, so run it in an interactive zsh)
 if command -v omz >/dev/null 2>&1; then
   dots_run omz update --unattended
 else
   dots_run zsh -ic 'omz update --unattended'
 fi
 
-# 5. Doctor (its exit code is the exit code of update)
+# 6. Doctor (its exit code is the exit code of update)
 bash "$scripts/doctor.sh"

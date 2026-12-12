@@ -87,6 +87,10 @@ fi
 step "link"
 "$dots" link ${dry_flag[@]+"${dry_flag[@]}"}
 
+step "vim"
+"$dots" vim ${dry_flag[@]+"${dry_flag[@]}"} ||
+  dots_log vim "some plugins failed; run dots vim again later"
+
 # 7. Login shell: print the command; do not run chsh.
 step "login shell"
 case "${SHELL:-}" in

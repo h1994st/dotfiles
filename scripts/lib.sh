@@ -76,6 +76,27 @@ dots_home_files() {
   fi
 }
 
+# dots_vim_plugins: print the path of the Vim plugin list. DOTS_VIM_PLUGINS
+# changes it (for tests).
+dots_vim_plugins() {
+  printf '%s\n' "${DOTS_VIM_PLUGINS:-$DOTS_REPO/vim-plugins.txt}"
+}
+
+# dots_backup_root: print a new backup folder path, with the time of the call.
+dots_backup_root() {
+  printf '%s/.dotfiles-backup/%s\n' "$HOME" "$(date +%Y%m%d-%H%M%S)"
+}
+
+# dots_is_vim_conf DIR: true if DIR is a Git clone of the old vim-conf
+# repository (its origin URL contains "vim-conf").
+dots_is_vim_conf() {
+  [ -d "$1" ] || return 1
+  case "$(git -C "$1" remote get-url origin 2>/dev/null || true)" in
+    *vim-conf*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 # dots_brewfiles: print the Brewfiles of the current OS, one per line.
 dots_brewfiles() {
   printf '%s\n' "$DOTS_REPO/Brewfile"

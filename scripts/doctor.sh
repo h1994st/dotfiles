@@ -19,10 +19,16 @@ has() { command -v "$1" >/dev/null 2>&1; }
 
 # shellcheck disable=SC2088 # a literal ~ for display
 check_links() {
-  local source rel target bad=0 count=0
+  local source rel target bad=0 count=0 old_vim=0
+  # dots link skips ~/.vim files on an old vim-conf setup; check_vim_conf
+  # reports that setup.
+  dots_is_vim_conf "$HOME/.vim" && old_vim=1
   while IFS= read -r source; do
     rel="${source#"$DOTS_REPO/home/"}"
     target="$HOME/$rel"
+    if [ "$old_vim" = 1 ]; then
+      case "$rel" in .vim/*) continue ;; esac
+    fi
     count=$((count + 1))
     if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
       continue
@@ -117,23 +123,42 @@ check_git_email() {
   fi
 }
 
-# from_vim_conf DIR: true if DIR is a Git clone of vim-conf.
-from_vim_conf() {
-  case "$(git -C "$1" remote get-url origin 2>/dev/null || true)" in
-    *vim-conf*) return 0 ;;
-    *) return 1 ;;
-  esac
+# shellcheck disable=SC2088 # a literal ~ for display
+check_vimrc_absent() {
+  if [ -e "$HOME/.vimrc" ] || [ -L "$HOME/.vimrc" ]; then
+    check_fail "~/.vimrc hides ~/.vim/vimrc (run: dots vim --migrate)"
+  else
+    check_ok "no ~/.vimrc hides ~/.vim/vimrc"
+  fi
 }
 
-check_vim_conf() {
-  local vimrc_dir=""
-  if [ -L "$HOME/.vimrc" ]; then
-    vimrc_dir="$(cd "$(dirname "$HOME/.vimrc")" && cd "$(dirname "$(readlink "$HOME/.vimrc")")" 2>/dev/null && pwd -P)" || vimrc_dir=""
+check_vim_plugins() {
+  local list name commit _ dir bad=0
+  # An old vim-conf setup has no plugins; check_vim_conf reports it.
+  dots_is_vim_conf "$HOME/.vim" && return 0
+  list="$(dots_vim_plugins)"
+  if [ ! -f "$list" ]; then
+    check_fail "missing $list"
+    return 0
   fi
-  if { [ -n "$vimrc_dir" ] && from_vim_conf "$vimrc_dir"; } || { [ -d "$HOME/.vim" ] && from_vim_conf "$HOME/.vim"; }; then
-    check_warn "Vim config still comes from vim-conf (the Vim design will replace it)"
+  while read -r name _ commit _ <&3 || [ -n "${name:-}" ]; do
+    case "$name" in '' | '#'*) continue ;; esac
+    dir="$HOME/.vim/pack/dots/start/$name"
+    if [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)" != "$commit" ]; then
+      check_fail "Vim plugin $name is not at its pinned commit (run: dots vim)"
+      bad=1
+    fi
+  done 3<"$list"
+  [ "$bad" = 0 ] && check_ok "Vim plugins are at their pinned commits"
+  return 0
+}
+
+# shellcheck disable=SC2088 # a literal ~ for display
+check_vim_conf() {
+  if dots_is_vim_conf "$HOME/.vim"; then
+    check_warn "~/.vim is the old vim-conf setup (run: dots vim --migrate)"
   else
-    check_ok "Vim config does not come from vim-conf"
+    check_ok "~/.vim is not the old vim-conf setup"
   fi
 }
 
@@ -159,6 +184,8 @@ doctor_main() {
   check_omz
   check_shell
   check_git_email
+  check_vimrc_absent
+  check_vim_plugins
   check_vim_conf
   check_pwndbg
   [ "$DOCTOR_FAILS" -eq 0 ]

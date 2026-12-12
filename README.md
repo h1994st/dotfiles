@@ -27,7 +27,8 @@ file, you change the file in the repository.
 4. It installs oh-my-zsh. oh-my-zsh does not change `~/.zshrc`.
 5. It installs rustup.
 6. It makes the symlinks.
-7. It runs `dots doctor`.
+7. It installs the Vim plugins.
+8. It runs `dots doctor`.
 
 Each step does nothing if its work is already done. You can run the script
 again.
@@ -36,17 +37,19 @@ again.
 
 `dots` works from all folders.
 
-| Command             | Action                                                                            |
-| ------------------- | --------------------------------------------------------------------------------- |
-| `dots update`       | Pull the repository, then link, install packages, update oh-my-zsh, and diagnose. |
-| `dots update --all` | Do the same steps, and also upgrade all Homebrew packages.                        |
-| `dots link`         | Make the symlinks in `$HOME`.                                                     |
-| `dots doctor`       | Show what is correct and what is wrong on this machine.                           |
-| `dots brew`         | Install the Homebrew packages of this operating system.                           |
-| `dots rustup`       | Install rustup.                                                                   |
-| `dots pwndbg`       | Install pwndbg. This step is optional.                                            |
-| `dots cd`           | Show the repository path. Use it like this: `cd "$(dots cd)"`.                    |
-| `dots help`         | Show the commands.                                                                |
+| Command              | Action                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `dots update`        | Pull the repository, then link, install plugins and packages, update oh-my-zsh, and diagnose. |
+| `dots update --all`  | Do the same steps, and also upgrade all Homebrew packages.                                    |
+| `dots link`          | Make the symlinks in `$HOME`.                                                                 |
+| `dots doctor`        | Show what is correct and what is wrong on this machine.                                       |
+| `dots brew`          | Install the Homebrew packages of this operating system.                                       |
+| `dots rustup`        | Install rustup.                                                                               |
+| `dots pwndbg`        | Install pwndbg. This step is optional.                                                        |
+| `dots vim`           | Install the Vim plugins at their pinned commits.                                              |
+| `dots vim --migrate` | Move an old Vim setup to the backup folder, then link and install the plugins.                |
+| `dots cd`            | Show the repository path. Use it like this: `cd "$(dots cd)"`.                                |
+| `dots help`          | Show the commands.                                                                            |
 
 Add `-n` or `--dry-run` to a command to show the changes. The command then
 makes no changes. For example, run `dots update -n` before `dots update`.
@@ -57,6 +60,36 @@ the symlink.
 
 `dots update` stops if the repository has local changes. Commit or stash the
 changes, then run the command again.
+
+## Vim
+
+Vim reads `~/.vim/vimrc`. `dots link` makes this symlink. The theme is
+Catppuccin Mocha, the same as Ghostty, cmux, and tmux.
+
+`vim-plugins.txt` lists the plugins: catppuccin, NERDTree, and gitgutter. Each
+line has a folder name, a Git URL, and a commit. `dots vim` installs each
+plugin at its commit in `~/.vim/pack/dots/start/`. Vim does not use the
+network when it starts.
+
+To update a plugin, do these steps:
+
+1. Change the commit of the plugin in `vim-plugins.txt`.
+2. Run `dots vim`.
+
+Vim keeps swap, backup, and undo files in `~/.vim/swap`, `~/.vim/backup`, and
+`~/.vim/undo`. It does not write them next to the file that you edit.
+
+To edit a file that root owns, use `sudoedit <file>`. `sudoedit` opens Vim
+with your vimrc and makes no files that root owns in your home folder. If you
+use `sudo vim`, Vim makes no state files in your `~/.vim`, and on Linux it
+does not read your vimrc.
+
+The old setup has a clone of `vim-conf` in `~/.vim`. `dots link`, `dots vim`,
+and `dots update` do not change it. To replace it, do these steps:
+
+1. Show the changes, and make no changes: `dots vim --migrate -n`.
+2. Run `dots vim --migrate`. The old `~/.vimrc` and `~/.vim` go to
+   `~/.dotfiles-backup/<time>/`.
 
 ## zsh files
 

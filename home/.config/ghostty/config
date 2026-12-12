@@ -18,3 +18,7 @@ mouse-hide-while-typing = true
 
 # ~100 MB of scrollback per terminal
 scrollback-limit = 100000000
+
+# Over SSH: copy the Ghostty terminal description to the remote machine, or
+# fall back to xterm-256color, so that remote Vim keeps true colors.
+shell-integration-features = ssh-terminfo,ssh-env

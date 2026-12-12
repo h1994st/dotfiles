@@ -63,6 +63,44 @@ doctor_fn() {
   git -C "$HOME/.vim" remote add origin https://github.com/x/vim-conf.git
   run doctor_fn check_vim_conf
   [[ "${lines[0]}" == warn* ]] || false
+  [[ "${lines[0]}" == *"dots vim --migrate"* ]] || false
+}
+
+@test "vimrc file fails" {
+  printf 'x\n' >"$HOME/.vimrc"
+  run doctor_fn check_vimrc_absent
+  [[ "${lines[0]}" == fail* ]] || false
+  [[ "${lines[0]}" == *"--migrate"* ]] || false
+}
+
+@test "no vimrc is ok" {
+  run doctor_fn check_vimrc_absent
+  [[ "${lines[0]}" == ok* ]] || false
+}
+
+@test "missing plugin fails" {
+  make_plugin_repo p
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == fail* ]] || false
+  [[ "${lines[0]}" == *" p "* ]] || false
+}
+
+@test "plugin at another commit fails" {
+  make_plugin_repo p
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  bash "$DOTS_REPO/scripts/vim.sh"
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C2"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == fail* ]] || false
+}
+
+@test "pinned plugins are ok" {
+  make_plugin_repo p
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  bash "$DOTS_REPO/scripts/vim.sh"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == ok* ]] || false
 }
 
 @test "doctor exits 1 on a failure" {
@@ -93,4 +131,20 @@ doctor_fn() {
   chmod +x "$STUBS/brew"
   run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_bundle" </dev/null
   [[ "$output" == *"Brewfile.macos"* ]] || false
+}
+
+@test "last plugin line without a newline is checked" {
+  make_plugin_repo p
+  printf 'p %s %s' "$PLUGIN_URL" "$PLUGIN_C1" >"$DOTS_REPO/vim-plugins.txt"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == fail* ]] || false
+}
+
+@test "vim-conf machine: links check skips the .vim files" {
+  mkdir -p "$DOTS_REPO/home/.vim"
+  printf 'new\n' >"$DOTS_REPO/home/.vim/vimrc"
+  make_vim_conf_home
+  bash "$DOTS_REPO/scripts/link.sh"
+  run doctor_fn check_links
+  [[ "${lines[0]}" == ok* ]] || false
 }

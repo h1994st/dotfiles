@@ -16,6 +16,8 @@ setup() {
   mkdir -p "$CLONE/home"
   printf 'a\n' >"$CLONE/home/.a"
   touch "$CLONE/Brewfile" "$CLONE/Brewfile.macos"
+  make_plugin_repo p
+  printf 'p %s %s\n' "$PLUGIN_URL" "$PLUGIN_C1" >"$CLONE/vim-plugins.txt"
   git -C "$CLONE" add -A
   git -C "$CLONE" commit -q -m "chore: start"
   git -C "$CLONE" push -q -u origin main 2>/dev/null
@@ -62,4 +64,15 @@ push_new_commit() {
   [ "$(git -C "$CLONE" rev-parse HEAD)" = "$(git -C "$BARE" rev-parse main)" ]
   [ -L "$HOME/.a" ]
   [[ "$output" == *"omz update"* ]] || false
+}
+
+@test "real run installs the Vim plugins" {
+  run bash "$CLONE/scripts/update.sh"
+  [ "$(git -C "$HOME/.vim/pack/dots/start/p" rev-parse HEAD)" = "$PLUGIN_C1" ]
+}
+
+@test "dry run shows the Vim plugins and installs nothing" {
+  run bash "$CLONE/scripts/update.sh" -n
+  [[ "$output" == *"would p (new)"* ]] || false
+  [ ! -e "$HOME/.vim/pack" ]
 }

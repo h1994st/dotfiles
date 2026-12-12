@@ -88,3 +88,15 @@ link() {
   [ ! -e "$HOME/..a.swp" ]
   [ -L "$HOME/.a" ]
 }
+
+@test "old vim-conf setup is not touched by link" {
+  mkdir -p "$DOTS_REPO/home/.vim"
+  printf 'new\n' >"$DOTS_REPO/home/.vim/vimrc"
+  make_vim_conf_home
+  run link
+  [ "$status" -eq 0 ]
+  [ ! -L "$HOME/.vim/vimrc" ]
+  [ "$(cat "$HOME/.vim/vimrc")" = "old" ]
+  [[ "$output" == *"dots vim --migrate"* ]] || false
+  [ -L "$HOME/.a" ]
+}

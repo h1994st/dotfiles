@@ -1,0 +1,6 @@
+# Vim plugins for `dots vim`. Each line: folder name, Git URL, full commit.
+# To update a plugin, change its commit, then run: dots vim
+# name        url                                       commit
+catppuccin    https://github.com/catppuccin/vim         5c988d5acb4759e020eef04b036f6eab8fbb3e3a
+nerdtree      https://github.com/preservim/nerdtree     690d061b591525890f1471c6675bcb5bdc8cdff9
+vim-gitgutter https://github.com/airblade/vim-gitgutter 90b75207bd9b55d8ac4af15f72b4e935462014d0
