@@ -63,6 +63,44 @@ doctor_fn() {
   git -C "$HOME/.vim" remote add origin https://github.com/x/vim-conf.git
   run doctor_fn check_vim_conf
   [[ "${lines[0]}" == warn* ]] || false
+  [[ "${lines[0]}" == *"dots vim --migrate"* ]] || false
+}
+
+@test "vimrc file fails" {
+  printf 'x\n' >"$HOME/.vimrc"
+  run doctor_fn check_vimrc_absent
+  [[ "${lines[0]}" == fail* ]] || false
+  [[ "${lines[0]}" == *"--migrate"* ]] || false
+}
+
+@test "no vimrc is ok" {
+  run doctor_fn check_vimrc_absent
+  [[ "${lines[0]}" == ok* ]] || false
+}
+
+@test "missing plugin fails" {
+  make_plugin_repo p
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == fail* ]] || false
+  [[ "${lines[0]}" == *" p "* ]] || false
+}
+
+@test "plugin at another commit fails" {
+  make_plugin_repo p
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  bash "$DOTS_REPO/scripts/vim.sh"
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C2"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == fail* ]] || false
+}
+
+@test "pinned plugins are ok" {
+  make_plugin_repo p
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  bash "$DOTS_REPO/scripts/vim.sh"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == ok* ]] || false
 }
 
 @test "doctor exits 1 on a failure" {

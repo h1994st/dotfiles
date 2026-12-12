@@ -76,6 +76,12 @@ dots_home_files() {
   fi
 }
 
+# dots_vim_plugins: print the path of the Vim plugin list. DOTS_VIM_PLUGINS
+# changes it (for tests).
+dots_vim_plugins() {
+  printf '%s\n' "${DOTS_VIM_PLUGINS:-$DOTS_REPO/vim-plugins.txt}"
+}
+
 # dots_backup_root: print a new backup folder path, with the time of the call.
 dots_backup_root() {
   printf '%s/.dotfiles-backup/%s\n' "$HOME" "$(date +%Y%m%d-%H%M%S)"

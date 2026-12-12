@@ -20,6 +20,7 @@ make_fixture_repo() {
   printf 'a\n' >"$DOTS_REPO/home/.a"
   printf 'y\n' >"$DOTS_REPO/home/.config/x/y"
   cp "$REPO_ROOT/.gitignore" "$DOTS_REPO/.gitignore"
+  printf '# name url commit\n' >"$DOTS_REPO/vim-plugins.txt"
   git init -q "$DOTS_REPO"
 }
 

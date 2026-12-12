@@ -13,6 +13,9 @@ setup() {
   printf '#!/bin/sh\ntouch "%s/chsh-ran"\n' "$BATS_TEST_TMPDIR" >"$STUBS/chsh"
   chmod +x "$STUBS/brew" "$STUBS/chsh"
   export PATH="$STUBS:$PATH"
+  # An empty plugin list, so that dots vim does not use the network.
+  export DOTS_VIM_PLUGINS="$BATS_TEST_TMPDIR/vim-plugins.txt"
+  printf '# none\n' >"$DOTS_VIM_PLUGINS"
 }
 
 @test "dry run on darwin prints the plan and changes nothing" {
@@ -90,4 +93,10 @@ STUB
   fake_done_machine
   run env DOTS_OS=linux PATH="$STUBS:/usr/bin:/bin" "$REPO_ROOT/bootstrap.sh"
   [[ "$output" == *"ok      clang comes from Homebrew llvm"* ]] || false
+}
+
+@test "dry run includes the vim step after link" {
+  run env DOTS_OS=darwin "$REPO_ROOT/bootstrap.sh" -n
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"step    link"*"step    vim"*"step    login shell"* ]] || false
 }

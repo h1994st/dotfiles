@@ -20,7 +20,7 @@ dry_flag=()
 [ "$DOTS_DRY_RUN" = 1 ] && dry_flag=(-n)
 
 start="$HOME/.vim/pack/dots/start"
-list="$DOTS_REPO/vim-plugins.txt"
+list="$(dots_vim_plugins)"
 changes=0
 failed=0
 names=" "
