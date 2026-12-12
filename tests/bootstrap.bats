@@ -44,3 +44,50 @@ setup() {
   [ "$status" -eq 2 ]
   [[ "$output" != *"step"* ]] || false
 }
+
+@test "darwin without Homebrew asks for sudo before the installer" {
+  run env DOTS_OS=darwin DOTS_BREW_PATHS=/nonexistent/brew PATH=/usr/bin:/bin "$REPO_ROOT/bootstrap.sh" -n
+  [ "$status" -eq 0 ]
+  sudo_line=$(printf '%s\n' "$output" | grep -n 'would   sudo -v' | cut -d: -f1)
+  install_line=$(printf '%s\n' "$output" | grep -n 'Homebrew/install' | cut -d: -f1)
+  [ -n "$sudo_line" ]
+  [ -n "$install_line" ]
+  [ "$sudo_line" -lt "$install_line" ]
+}
+
+# fake_done_machine: a HOME where each step is already done, with rustup and
+# cargo only in ~/.cargo/bin, and a brew stub with a fake llvm.
+fake_done_machine() {
+  mkdir -p "$HOME/.oh-my-zsh" "$HOME/.cargo/bin" "$BATS_TEST_TMPDIR/llvm/bin"
+  for cmd in rustup cargo; do
+    printf '#!/bin/sh\n' >"$HOME/.cargo/bin/$cmd"
+    chmod +x "$HOME/.cargo/bin/$cmd"
+  done
+  printf 'export PATH="$HOME/.cargo/bin:$PATH"\n' >"$HOME/.cargo/env"
+  printf '#!/bin/sh\n' >"$BATS_TEST_TMPDIR/llvm/bin/clang"
+  chmod +x "$BATS_TEST_TMPDIR/llvm/bin/clang"
+  cat >"$STUBS/brew" <<STUB
+#!/bin/sh
+case "\$1" in
+  shellenv) exit 0 ;;
+  --prefix) echo "$BATS_TEST_TMPDIR/llvm" ;;
+  *) echo "brew \$*" ;;
+esac
+STUB
+  printf '#!/bin/sh\n"$@"\n' >"$STUBS/sudo"
+  printf '#!/bin/sh\nexit 0\n' >"$STUBS/apt-get"
+  chmod +x "$STUBS/brew" "$STUBS/sudo" "$STUBS/apt-get"
+}
+
+@test "real run on a done machine: doctor sees cargo, and chsh does not run" {
+  fake_done_machine
+  run env DOTS_OS=darwin SHELL=/bin/bash PATH="$STUBS:/usr/bin:/bin" "$REPO_ROOT/bootstrap.sh"
+  [[ "$output" == *"ok      rustup and cargo are on PATH"* ]] || false
+  [ ! -e "$BATS_TEST_TMPDIR/chsh-ran" ]
+}
+
+@test "real run on linux: doctor sees Homebrew llvm clang" {
+  fake_done_machine
+  run env DOTS_OS=linux PATH="$STUBS:/usr/bin:/bin" "$REPO_ROOT/bootstrap.sh"
+  [[ "$output" == *"ok      clang comes from Homebrew llvm"* ]] || false
+}

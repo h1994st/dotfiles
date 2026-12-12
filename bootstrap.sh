@@ -23,28 +23,40 @@ fi
 
 # 2. Homebrew
 step "Homebrew"
-brew_bin="$(command -v brew 2>/dev/null || true)"
-if [ -z "$brew_bin" ]; then
-  for candidate in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
+# DOTS_BREW_PATHS: where Homebrew can be. Tests change it.
+brew_paths="${DOTS_BREW_PATHS:-/opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew}"
+
+find_brew() {
+  local candidate
+  command -v brew 2>/dev/null && return 0
+  for candidate in $brew_paths; do
     if [ -x "$candidate" ]; then
-      brew_bin="$candidate"
-      break
+      printf '%s\n' "$candidate"
+      return 0
     fi
   done
-fi
+  return 0
+}
+
+brew_bin="$(find_brew)"
 if [ -n "$brew_bin" ]; then
   dots_log brew "already installed"
 else
+  # The installer runs without prompts, so it cannot ask for the sudo
+  # password. Ask for it first.
+  dots_run sudo -v
   dots_run bash -c 'NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
-  for candidate in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
-    if [ -x "$candidate" ]; then
-      brew_bin="$candidate"
-      break
-    fi
-  done
+  brew_bin="$(find_brew)"
 fi
 if [ -n "$brew_bin" ]; then
   eval "$("$brew_bin" shellenv)"
+  # Linux: Homebrew llvm on PATH, as home/.zshrc does.
+  if [ "$(dots_os)" = linux ]; then
+    llvm_prefix="$("$brew_bin" --prefix llvm 2>/dev/null || true)"
+    if [ -n "$llvm_prefix" ] && [ -d "$llvm_prefix/bin" ]; then
+      PATH="$llvm_prefix/bin:$PATH"
+    fi
+  fi
 fi
 
 # 3. Homebrew packages
@@ -62,6 +74,12 @@ fi
 # 5. Rust
 step "rustup"
 "$dots" rustup ${dry_flag[@]+"${dry_flag[@]}"}
+# The installer does not change PATH (--no-modify-path); load cargo here, as
+# home/.zshenv does, so that the doctor step finds it.
+if [ -f "$HOME/.cargo/env" ]; then
+  # shellcheck source=/dev/null
+  . "$HOME/.cargo/env"
+fi
 
 # 6. Symlinks
 step "link"
