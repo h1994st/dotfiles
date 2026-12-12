@@ -24,7 +24,7 @@ clean_zsh() {
 @test "new shell with no tools prints no error" {
   run --separate-stderr clean_zsh -ic true
   [ "$status" -eq 0 ]
-  [ -z "$stderr" ]
+  [ -z "$stderr" ] || { echo "stderr: $stderr"; false; }
 }
 
 @test "local file is sourced" {

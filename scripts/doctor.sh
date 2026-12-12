@@ -128,7 +128,7 @@ from_vim_conf() {
 check_vim_conf() {
   local vimrc_dir=""
   if [ -L "$HOME/.vimrc" ]; then
-    vimrc_dir="$(cd "$(dirname "$HOME/.vimrc")" && cd "$(dirname "$(readlink "$HOME/.vimrc")")" 2>/dev/null && pwd -P || true)"
+    vimrc_dir="$(cd "$(dirname "$HOME/.vimrc")" && cd "$(dirname "$(readlink "$HOME/.vimrc")")" 2>/dev/null && pwd -P)" || vimrc_dir=""
   fi
   if { [ -n "$vimrc_dir" ] && from_vim_conf "$vimrc_dir"; } || { [ -d "$HOME/.vim" ] && from_vim_conf "$HOME/.vim"; }; then
     check_warn "Vim config still comes from vim-conf (the Vim design will replace it)"

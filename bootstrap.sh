@@ -45,6 +45,7 @@ else
   # The installer runs without prompts, so it cannot ask for the sudo
   # password. Ask for it first.
   dots_run sudo -v
+  # shellcheck disable=SC2016 # the inner shell expands it, not this one
   dots_run bash -c 'NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
   brew_bin="$(find_brew)"
 fi
@@ -68,6 +69,7 @@ step "oh-my-zsh"
 if [ -d "$HOME/.oh-my-zsh" ]; then
   dots_log omz "already installed"
 else
+  # shellcheck disable=SC2016 # the inner shell expands it, not this one
   dots_run bash -c 'sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc'
 fi
 
