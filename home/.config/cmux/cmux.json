@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/manaflow-ai/cmux/main/web/data/cmux.schema.json",
+  "schemaVersion": 1,
+  "computerUse": {
+    "enabled": false,
+    "showInMenuBar": false
+  },
+  "app": {
+    "appearance": "dark",
+    "accentColor": "#CBA6F7",
+    "minimalMode": true,
+    "tabBarVisibility": "multiple-tabs"
+  },
+  "sidebar": {
+    "compactAgentStatus": true
+  },
+  "workspaceColors": {
+    "subtleSelection": true
+  },
+  "paneBorderColor": "#313244",
+  "activePaneBorderColor": "#CBA6F7",
+  "shortcuts": {
+    "bindings": {
+      "nextSidebarTabInGroup": "opt+cmd+]",
+      "prevSidebarTabInGroup": "opt+cmd+["
+    }
+  }
+}

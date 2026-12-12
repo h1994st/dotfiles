@@ -6,10 +6,11 @@ default:
 fmt:
     prettier --write .
 
-# Check the format and the shell scripts.
+# Check the format, the shell scripts, and the private data.
 lint:
     prettier --check .
     shellcheck $(ls bootstrap.sh scripts/*.sh home/.local/bin/dots 2>/dev/null)
+    bash scripts/check-private.sh
 
 # Run the tests.
 test:
