@@ -34,6 +34,7 @@ Subcommands:
   brew     Install the Homebrew packages of this OS.
   rustup   Install rustup.
   pwndbg   Install pwndbg. Optional.
+  vim      Install the pinned Vim plugins (--migrate: replace an old vim-conf setup).
   cd       Print the repository path, for: cd "$(dots cd)"
   help     Print this text.
 
@@ -47,7 +48,7 @@ cmd="${1:-help}"
 case "$cmd" in
   help | -h | --help) usage ;;
   cd) printf '%s\n' "$DOTS_REPO" ;;
-  update | link | doctor | brew | rustup | pwndbg)
+  update | link | doctor | brew | rustup | pwndbg | vim)
     exec bash "$DOTS_REPO/scripts/$cmd.sh" "$@"
     ;;
   *)

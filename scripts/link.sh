@@ -8,7 +8,7 @@ set -euo pipefail
 dots_parse_flags "$@"
 dots_no_args "dots link"
 
-backup_root="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+backup_root="$(dots_backup_root)"
 changes=0
 
 # say TAG TEXT: log one action, with "would" in front in a dry run.
