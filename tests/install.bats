@@ -47,21 +47,33 @@ stub() {
   [[ "$output" == *"--no-modify-path"* ]] || false
 }
 
-@test "pwndbg dry run on darwin uses the lldb tap" {
+@test "pwndbg dry run on darwin installs gdb and lldb from the tap" {
   run env DOTS_OS=darwin PATH="/usr/bin:/bin" bash "$REPO_ROOT/scripts/pwndbg.sh" -n
   [ "$status" -eq 0 ]
   [[ "$output" == *would* ]] || false
+  [[ "$output" == *"pwndbg/tap/pwndbg-gdb"* ]] || false
   [[ "$output" == *"pwndbg/tap/pwndbg-lldb"* ]] || false
 }
 
-@test "pwndbg dry run on linux uses the portable installer" {
+@test "pwndbg on darwin installs only the missing one" {
+  stub pwndbg
+  run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash "$REPO_ROOT/scripts/pwndbg.sh" -n
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"pwndbg/tap/pwndbg-gdb"* ]] || false
+  [[ "$output" == *"pwndbg/tap/pwndbg-lldb"* ]] || false
+}
+
+@test "pwndbg dry run on linux uses the portable installer, gdb only" {
   run env DOTS_OS=linux PATH="/usr/bin:/bin" bash "$REPO_ROOT/scripts/pwndbg.sh" -n
   [ "$status" -eq 0 ]
   [[ "$output" == *"install.pwndbg.re"* ]] || false
+  [[ "$output" == *"pwndbg-gdb"* ]] || false
+  [[ "$output" != *"lldb"* ]] || false
 }
 
 @test "pwndbg is skipped when installed" {
   stub pwndbg
+  stub pwndbg-lldb
   run env PATH="$STUBS:/usr/bin:/bin" bash "$REPO_ROOT/scripts/pwndbg.sh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"already installed"* ]] || false

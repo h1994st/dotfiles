@@ -137,7 +137,15 @@ check_vim_conf() {
 }
 
 check_pwndbg() {
-  if has pwndbg || has pwndbg-lldb; then check_ok "pwndbg is installed"; else check_warn "pwndbg is not installed (optional: dots pwndbg)"; fi
+  local cmd missing=""
+  for cmd in pwndbg $([ "$(dots_os)" = darwin ] && echo pwndbg-lldb); do
+    has "$cmd" || missing="$missing $cmd"
+  done
+  if [ -z "$missing" ]; then
+    check_ok "pwndbg is installed"
+  else
+    check_warn "pwndbg is not installed:$missing (optional: dots pwndbg)"
+  fi
 }
 
 doctor_main() {

@@ -69,3 +69,14 @@ doctor_fn() {
   run bash "$DOTS_REPO/scripts/doctor.sh"
   [ "$status" -eq 1 ]
 }
+
+@test "pwndbg on darwin needs gdb and lldb builds" {
+  printf '#!/bin/sh\n' >"$STUBS/pwndbg"
+  chmod +x "$STUBS/pwndbg"
+  run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_pwndbg"
+  [[ "$output" == warn*pwndbg-lldb* ]] || false
+  printf '#!/bin/sh\n' >"$STUBS/pwndbg-lldb"
+  chmod +x "$STUBS/pwndbg-lldb"
+  run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_pwndbg"
+  [[ "$output" == ok* ]] || false
+}
