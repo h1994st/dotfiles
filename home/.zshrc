@@ -24,7 +24,7 @@ fi
 # ---- Aliases -----------------------------------------------------------------
 alias zshconfig="vim ~/.zshrc"
 alias applyzshconfig="source ~/.zshrc"
-alias vimconfig="vim ~/.vimrc"
+alias vimconfig="vim ~/.vim/vimrc"
 
 # ---- Tool hooks --------------------------------------------------------------
 # fnm adds a hook that runs on each cd, so it is for interactive shells only.

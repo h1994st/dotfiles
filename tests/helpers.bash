@@ -54,3 +54,8 @@ make_vim_conf_home() {
   printf 'old\n' >"$HOME/.vim/vimrc"
   ln -s .vim/vimrc "$HOME/.vimrc"
 }
+
+# clean_zsh ARGS...: run zsh with an empty environment and a minimal PATH.
+clean_zsh() {
+  env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=dumb zsh "$@"
+}

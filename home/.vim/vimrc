@@ -1,0 +1,97 @@
+" Shared Vim configuration for macOS and Linux.
+" Vim is for short edits, often over SSH. VS Code is for long coding work.
+" `dots vim` installs the plugins in ~/.vim/pack/dots/start/ (see
+" vim-plugins.txt in the dotfiles repository).
+
+set nocompatible
+filetype plugin indent on
+syntax on
+set encoding=utf-8
+
+" ---- Colors: Catppuccin Mocha, as in Ghostty, cmux, and tmux ----------------
+if has('termguicolors')
+  " The true color sequences, so that true colors also work in tmux. Do not
+  " check $TMUX: it is not set on the remote side of SSH.
+  let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+  let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+  set termguicolors
+endif
+set background=dark
+" Only if the plugin is installed, so that a new machine shows no error.
+if !empty(globpath(&packpath, 'pack/*/start/*/colors/catppuccin_mocha.vim'))
+  colorscheme catppuccin_mocha
+endif
+
+" ---- Status line (no plugin) ----------------------------------------------
+let g:dots_modes = {'n': 'NORMAL', 'i': 'INSERT', 'R': 'REPLACE', 'v': 'VISUAL',
+      \ 'V': 'V-LINE', "\<C-v>": 'V-BLOCK', 'c': 'COMMAND', 't': 'TERMINAL'}
+function! DotsMode() abort
+  return get(g:dots_modes, mode(), mode())
+endfunction
+set laststatus=2
+set statusline=\ %{DotsMode()}\ \|\ %f%m%r%=%y\ \ %l:%c\ \ %p%%\
+
+" ---- General settings -----------------------------------------------------
+set number
+set cursorline
+set colorcolumn=80
+set ruler
+set showcmd
+set showmatch
+set incsearch
+set hlsearch
+set mouse=a
+set backspace=indent,eol,start
+set history=1000
+
+set expandtab
+set shiftwidth=4
+set tabstop=4
+set softtabstop=4
+set smarttab
+set autoindent
+
+set wrap
+set linebreak
+set textwidth=0
+
+augroup dots_filetypes
+  autocmd!
+  autocmd FileType html,python,vim,javascript setlocal shiftwidth=2 tabstop=2 softtabstop=2
+  " Jump to the last cursor position when a file opens.
+  autocmd BufReadPost *
+        \ if line("'\"") > 1 && line("'\"") <= line('$') && &filetype !~# 'commit' |
+        \   execute 'normal! g`"' |
+        \ endif
+augroup END
+
+" ---- Swap, backup, and undo files -----------------------------------------
+" Never next to the edited file. The // keeps the full path in the file name.
+if $USER ==# 'root' || exists('$SUDO_USER')
+  " Vim as root (sudo vim): on macOS, HOME is still the owner's home. Do not
+  " make root-owned files in the owner's ~/.vim.
+  set noundofile
+  set nobackup
+  set directory=/var/tmp//
+else
+  for s:dir in ['swap', 'backup', 'undo']
+    if !isdirectory(expand('~/.vim/' . s:dir))
+      call mkdir(expand('~/.vim/' . s:dir), 'p', 0700)
+    endif
+  endfor
+  set directory=~/.vim/swap//
+  set backupdir=~/.vim/backup//
+  set undodir=~/.vim/undo//
+  set backup
+  set undofile
+endif
+
+" ---- Plugins --------------------------------------------------------------
+" NERDTree
+nnoremap <F2> :NERDTreeToggle<CR>
+let g:NERDTreeShowHidden = 1
+
+" gitgutter: update the signs quickly, and keep the sign column open so that
+" the text does not move.
+set updatetime=300
+set signcolumn=yes

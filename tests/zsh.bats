@@ -9,10 +9,6 @@ setup() {
   ln -s "$REPO_ROOT/home/.zshenv" "$HOME/.zshenv"
 }
 
-# clean_zsh ARGS...: run zsh with an empty environment and a minimal PATH.
-clean_zsh() {
-  env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=dumb zsh "$@"
-}
 
 @test "zshrc has valid syntax" {
   run zsh -n "$REPO_ROOT/home/.zshrc"
