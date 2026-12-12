@@ -46,7 +46,7 @@ while IFS= read -r source; do
     mkdir -p "$(dirname "$target")"
     ln -s "$source" "$target"
   fi
-done < <(find "$DOTS_REPO/home" \( -type f -o -type l \) | LC_ALL=C sort)
+done < <(dots_home_files)
 
 if [ "$changes" -eq 0 ]; then
   dots_log link "nothing to do"

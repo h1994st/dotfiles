@@ -19,4 +19,6 @@ make_fixture_repo() {
   cp -R "$REPO_ROOT/scripts" "$DOTS_REPO/scripts"
   printf 'a\n' >"$DOTS_REPO/home/.a"
   printf 'y\n' >"$DOTS_REPO/home/.config/x/y"
+  cp "$REPO_ROOT/.gitignore" "$DOTS_REPO/.gitignore"
+  git init -q "$DOTS_REPO"
 }

@@ -60,6 +60,22 @@ dots_run() {
   fi
 }
 
+# dots_home_files: print the absolute path of each file in home/, one per
+# line, sorted. In a Git clone, it lists only files that Git tracks or does not
+# ignore, so .DS_Store and Vim swap files are not config files.
+dots_home_files() {
+  if git -C "$DOTS_REPO" rev-parse --git-dir >/dev/null 2>&1; then
+    local rel
+    while IFS= read -r rel; do
+      if [ -e "$DOTS_REPO/$rel" ] || [ -L "$DOTS_REPO/$rel" ]; then
+        printf '%s/%s\n' "$DOTS_REPO" "$rel"
+      fi
+    done < <(git -C "$DOTS_REPO" ls-files --cached --others --exclude-standard -- home | LC_ALL=C sort -u)
+  else
+    find "$DOTS_REPO/home" \( -type f -o -type l \) | LC_ALL=C sort
+  fi
+}
+
 # dots_brewfiles: print the Brewfiles of the current OS, one per line.
 dots_brewfiles() {
   printf '%s\n' "$DOTS_REPO/Brewfile"

@@ -35,7 +35,7 @@ check_links() {
     else
       check_fail "~/$rel is missing (run: dots link)"
     fi
-  done < <(find "$DOTS_REPO/home" \( -type f -o -type l \) | LC_ALL=C sort)
+  done < <(dots_home_files)
   if [ "$bad" = 0 ]; then
     check_ok "symlinks: all $count files are linked"
   fi

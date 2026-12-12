@@ -80,3 +80,10 @@ doctor_fn() {
   run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_pwndbg"
   [[ "$output" == ok* ]] || false
 }
+
+@test "ignored files in home do not fail the link check" {
+  bash "$DOTS_REPO/scripts/link.sh" >/dev/null
+  printf 'x\n' >"$DOTS_REPO/home/..a.swp"
+  run doctor_fn check_links
+  [[ "${lines[0]}" == ok* ]] || false
+}

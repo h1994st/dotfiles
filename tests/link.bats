@@ -78,3 +78,13 @@ link() {
   [[ "$output" == *"unknown option: --dryrun"* ]] || false
   [ ! -e "$HOME/.a" ]
 }
+
+@test "ignored files in home are not linked" {
+  printf 'x\n' >"$DOTS_REPO/home/.DS_Store"
+  printf 'x\n' >"$DOTS_REPO/home/..a.swp"
+  run link
+  [ "$status" -eq 0 ]
+  [ ! -e "$HOME/.DS_Store" ]
+  [ ! -e "$HOME/..a.swp" ]
+  [ -L "$HOME/.a" ]
+}
