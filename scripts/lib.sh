@@ -1,0 +1,60 @@
+# shellcheck shell=bash
+# Shared functions for dots and bootstrap.sh. Source this file; do not run it.
+# It must work with bash 3.2 (the bash of macOS).
+
+# DOTS_REPO: the absolute path of the repository. An existing value wins.
+DOTS_REPO="${DOTS_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
+export DOTS_REPO
+
+DOTS_DRY_RUN="${DOTS_DRY_RUN:-0}"
+DOTS_ARGS=()
+
+# dots_os: print "darwin" or "linux". DOTS_OS wins over the detected OS.
+dots_os() {
+  if [ -n "${DOTS_OS:-}" ]; then
+    printf '%s\n' "$DOTS_OS"
+    return
+  fi
+  case "$(uname -s)" in
+    Darwin) printf 'darwin\n' ;;
+    *) printf 'linux\n' ;;
+  esac
+}
+
+# dots_parse_flags ARGS...: set DOTS_DRY_RUN=1 for -n or --dry-run, and put
+# the other arguments in the DOTS_ARGS array.
+dots_parse_flags() {
+  DOTS_ARGS=()
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      -n | --dry-run) DOTS_DRY_RUN=1 ;;
+      *) DOTS_ARGS+=("$arg") ;;
+    esac
+  done
+  export DOTS_DRY_RUN
+}
+
+# dots_log TAG TEXT...: print one line: the tag in 7 columns, then the text.
+dots_log() {
+  local tag="$1"
+  shift
+  printf '%-7s %s\n' "$tag" "$*"
+}
+
+# dots_run CMD...: in a dry run, print the command; else run it.
+dots_run() {
+  if [ "$DOTS_DRY_RUN" = 1 ]; then
+    dots_log would "$*"
+  else
+    "$@"
+  fi
+}
+
+# dots_brewfiles: print the Brewfiles of the current OS, one per line.
+dots_brewfiles() {
+  printf '%s\n' "$DOTS_REPO/Brewfile"
+  if [ "$(dots_os)" = darwin ]; then
+    printf '%s\n' "$DOTS_REPO/Brewfile.macos"
+  fi
+}

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# dots: manage this machine with the dotfiles repository.
+# It must work with bash 3.2 (the bash of macOS).
+set -euo pipefail
+
+# resolve_path PATH: print the real path of PATH, through all symlinks.
+resolve_path() {
+  local path="$1" dir link
+  while [ -L "$path" ]; do
+    dir="$(cd "$(dirname "$path")" && pwd -P)"
+    link="$(readlink "$path")"
+    case "$link" in
+      /*) path="$link" ;;
+      *) path="$dir/$link" ;;
+    esac
+  done
+  printf '%s/%s\n' "$(cd "$(dirname "$path")" && pwd -P)" "$(basename "$path")"
+}
+
+if [ -z "${DOTS_REPO:-}" ]; then
+  self="$(resolve_path "${BASH_SOURCE[0]}")"
+  DOTS_REPO="$(cd "$(dirname "$self")/../../.." && pwd -P)"
+fi
+export DOTS_REPO
+
+usage() {
+  cat <<'USAGE'
+Usage: dots <subcommand> [-n|--dry-run] [args]
+
+Subcommands:
+  update   Bring this machine up to date (--all also runs brew upgrade).
+  link     Make the symlinks in $HOME.
+  doctor   Diagnose the setup of this machine. Read-only.
+  brew     Install the Homebrew packages of this OS.
+  rustup   Install rustup.
+  pwndbg   Install pwndbg. Optional.
+  cd       Print the repository path, for: cd "$(dots cd)"
+  help     Print this text.
+
+-n, --dry-run   Show the changes and make none.
+USAGE
+}
+
+cmd="${1:-help}"
+[ "$#" -gt 0 ] && shift
+
+case "$cmd" in
+  help | -h | --help) usage ;;
+  cd) printf '%s\n' "$DOTS_REPO" ;;
+  update | link | doctor | brew | rustup | pwndbg)
+    exec bash "$DOTS_REPO/scripts/$cmd.sh" "$@"
+    ;;
+  *)
+    printf 'dots: unknown command: %s\n' "$cmd" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

@@ -4,3 +4,7 @@ brew "just"
 brew "prettier"
 # Framework for managing multi-language pre-commit hooks
 brew "pre-commit"
+# Bash Automated Testing System
+brew "bats-core"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
