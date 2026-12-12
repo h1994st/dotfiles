@@ -69,7 +69,9 @@ files. Git does not track these files.
   `user.email`, and machine credential helpers here.
 
 Do not put a hostname, a home folder path, or an email address in a file in
-`home/`. `just lint` stops a commit that has one of these values.
+`home/`. `just lint` stops a commit that has a home folder path, an email
+address, or the hostname of the machine that runs the check. It cannot know
+the hostnames of your other machines.
 
 ## Work on this repository
 

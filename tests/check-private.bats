@@ -53,3 +53,10 @@ check() {
   run check
   [ "$status" -eq 0 ]
 }
+
+@test "hostname of this machine fails" {
+  printf 'host %s here\n' "$(hostname -s)" >"$DIR/f"
+  run check "$DIR"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"hostname"* ]] || false
+}
