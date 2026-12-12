@@ -53,3 +53,5 @@ cask "codex"
 tap "h1994st/tap"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
+# Git extension for versioning large files
+brew "git-lfs"
