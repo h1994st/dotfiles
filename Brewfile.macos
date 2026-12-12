@@ -1,0 +1,4 @@
+# Ghostty-based terminal with vertical tabs and notifications for AI coding agents
+cask "cmux"
+# Monospaced coding face with a tall lowercase and programming ligatures
+cask "font-jetbrains-mono"

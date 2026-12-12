@@ -1,3 +1,45 @@
+# dotfiles
+
+This repository keeps the shell, terminal, editor, and Git configuration of
+the owner. It also has the scripts that prepare a new macOS or Linux machine.
+Read `README.md` for the commands.
+
+## Layout
+
+- `home/`: the files have the same paths as in `$HOME`. `dots link` makes a
+  symlink in `$HOME` for each file that Git tracks or does not ignore.
+- `home/.local/bin/dots`: the `dots` command. It runs `scripts/<subcommand>.sh`.
+- `scripts/lib.sh`: shared functions (`DOTS_REPO`, `dots_os`, `dots_run`,
+  `dots_parse_flags`, `dots_no_args`). Each script sources it.
+- `bootstrap.sh`: prepares a new machine.
+- `Brewfile`: Homebrew packages for all machines. `Brewfile.macos`: packages
+  for macOS only.
+- `tests/`: bats tests. `just test` runs them.
+
+## Rules for this repository
+
+- Do not run `dots link`, `dots brew`, `dots rustup`, `dots pwndbg`,
+  `dots update`, or `bootstrap.sh` against the real `$HOME` without `-n`,
+  unless the owner agrees first. `dots doctor` is read-only.
+- Do not put a hostname, a `/Users/<name>` or `/home/<name>` path, an email
+  address, or a project path in a file in `home/`. Machine settings go in
+  `~/.zshrc.local` and `~/.gitconfig.local`, which Git does not track.
+- Write all bash for bash 3.2, because macOS has bash 3.2. Do not use
+  associative arrays, `mapfile`, `${x,,}`, or negative array indexes.
+- Each script that changes the machine uses `dots_run`, so that `-n` shows
+  the change and makes none. Each script rejects an unknown option.
+- Each test sets `HOME` to a temporary folder. Use `DOTS_OS` (`darwin` or
+  `linux`) to test Linux behavior on macOS. Use `DOTS_REPO` for a test
+  repository.
+- In a bats test, end each `[[ ... ]]` check with `|| false`. With bash 3.2,
+  bats ignores a failing `[[ ... ]]` that is not the last line of the test.
+- On macOS, do not put Homebrew `llvm` on `PATH`. On Linux, put it on `PATH`.
+- Put environment variables and `PATH` in `home/.zshenv`, and keep it silent.
+  Put interactive settings (oh-my-zsh, aliases, completion, fnm) in
+  `home/.zshrc`.
+- Do not commit `docs/superpowers/` or `.superpowers/`. They are local work
+  files.
+
 <!-- dotptr:conventions -->
 
 ## Conventions
