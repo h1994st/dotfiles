@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/h1994st/dotfiles/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/h1994st/dotfiles/ci.yml?branch=main&label=CI" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/h1994st/dotfiles" alt="MIT license"></a>
 </p>
 
 <p align="center">
