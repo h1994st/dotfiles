@@ -35,6 +35,15 @@ dots_parse_flags() {
   export DOTS_DRY_RUN
 }
 
+# dots_no_args NAME: exit 2 if DOTS_ARGS has an argument, so that a typo
+# (for example --dryrun) never runs for real.
+dots_no_args() {
+  if [ "${#DOTS_ARGS[@]}" -gt 0 ]; then
+    printf '%s: unknown option: %s\n' "$1" "${DOTS_ARGS[0]}" >&2
+    exit 2
+  fi
+}
+
 # dots_log TAG TEXT...: print one line: the tag in 7 columns, then the text.
 dots_log() {
   local tag="$1"

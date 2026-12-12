@@ -71,3 +71,10 @@ link() {
   [ ! -e "$HOME/.config/x/y" ]
   [ ! -e "$HOME/.dotfiles-backup" ]
 }
+
+@test "unknown option fails and changes nothing" {
+  run link --dryrun
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"unknown option: --dryrun"* ]] || false
+  [ ! -e "$HOME/.a" ]
+}

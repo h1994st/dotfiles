@@ -7,6 +7,7 @@ set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/scripts/lib.sh"
 
 dots_parse_flags "$@"
+dots_no_args "bootstrap.sh"
 dots="$DOTS_REPO/home/.local/bin/dots"
 dry_flag=()
 [ "$DOTS_DRY_RUN" = 1 ] && dry_flag=(-n)

@@ -78,3 +78,10 @@ stub() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"already installed"* ]] || false
 }
+
+@test "rustup and pwndbg reject unknown options" {
+  run env PATH="/usr/bin:/bin" bash "$REPO_ROOT/scripts/rustup.sh" --dryrun
+  [ "$status" -eq 2 ]
+  run env PATH="/usr/bin:/bin" bash "$REPO_ROOT/scripts/pwndbg.sh" --dry
+  [ "$status" -eq 2 ]
+}

@@ -38,3 +38,9 @@ setup() {
   [[ "$output" == *"chsh"* ]] || false
   [ ! -e "$BATS_TEST_TMPDIR/chsh-ran" ]
 }
+
+@test "unknown option fails before any step" {
+  run env DOTS_OS=darwin "$REPO_ROOT/bootstrap.sh" --dry
+  [ "$status" -eq 2 ]
+  [[ "$output" != *"step"* ]] || false
+}

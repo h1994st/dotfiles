@@ -6,6 +6,7 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 dots_parse_flags "$@"
+dots_no_args "dots link"
 
 backup_root="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 changes=0

@@ -10,6 +10,7 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 dots_parse_flags "$@"
+dots_no_args "dots pwndbg"
 
 # install_one COMMAND INSTALL...: run INSTALL unless COMMAND is on PATH.
 install_one() {
