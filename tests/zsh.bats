@@ -100,3 +100,8 @@ clean_zsh() {
   run grep -c SSLKEYLOGFILE "$REPO_ROOT/home/.zshenv"
   [ "$output" = "0" ]
 }
+
+@test "no gotoprojects alias" {
+  run grep -c gotoprojects "$REPO_ROOT/home/.zshrc"
+  [ "$output" = "0" ]
+}

@@ -24,7 +24,6 @@ fi
 # ---- Aliases -----------------------------------------------------------------
 alias zshconfig="vim ~/.zshrc"
 alias applyzshconfig="source ~/.zshrc"
-alias gotoprojects="cd ~/Developer/Project"
 alias vimconfig="vim ~/.vimrc"
 
 # ---- Tool hooks --------------------------------------------------------------
