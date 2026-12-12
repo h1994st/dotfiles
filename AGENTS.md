@@ -18,7 +18,6 @@ Read `README.md` for the commands.
 
 ## Rules for this repository
 
-- Do not run a command on another machine of the owner. Use only this machine.
 - Do not run `dots link`, `dots brew`, `dots rustup`, `dots pwndbg`,
   `dots update`, or `bootstrap.sh` against the real `$HOME` without `-n`,
   unless the owner agrees first. `dots doctor` is read-only.
