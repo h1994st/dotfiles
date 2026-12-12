@@ -59,6 +59,38 @@ fake_theme() {
   [ ! -e "$HOME/.vim/undo" ]
 }
 
+@test "root makes no viminfo file" {
+  env HOME="$HOME" SUDO_USER=someone vim -X --not-a-term -c 'qa!' </dev/null >/dev/null 2>&1
+  [ ! -e "$HOME/.viminfo" ]
+}
+
+@test "temp files leave no backup or undo copy" {
+  local f
+  f="$(mktemp /var/tmp/dots-vimrc-test.XXXXXX)"
+  env HOME="$HOME" vim -i NONE -X --not-a-term -c 'call setline(1, "x")' -c 'w' -c 'qa!' "$f" </dev/null >/dev/null 2>&1
+  rm -f "$f"
+  [ -z "$(ls -A "$HOME/.vim/backup")" ]
+  [ -z "$(ls -A "$HOME/.vim/undo")" ]
+}
+
+@test "files in TMPDIR leave no undo copy" {
+  local tmp
+  tmp="$(mktemp -d)"
+  env TMPDIR="$tmp/" HOME="$HOME" vim -i NONE -X --not-a-term -c 'call setline(1, "x")' -c 'w' -c 'qa!' "$tmp/f.txt" </dev/null >/dev/null 2>&1
+  rm -rf "$tmp"
+  [ -z "$(ls -A "$HOME/.vim/undo")" ]
+}
+
+@test "normal files keep undo history when TMPDIR is not set" {
+  mkdir -p "$HOME/work"
+  env -u TMPDIR HOME="$HOME" vim -i NONE -X --not-a-term -c 'call setline(1, "x")' -c 'w' -c 'qa!' "$HOME/work/f.txt" </dev/null >/dev/null 2>&1
+  [ -n "$(ls -A "$HOME/.vim/undo")" ]
+}
+
+@test "status line ends with a space, not a backslash" {
+  [ "$(vim_eval "(&statusline[-1:] ==# ' ')")" = "1" ]
+}
+
 @test "general settings" {
   [ "$(vim_eval '&number')" = "1" ]
   [ "$(vim_eval '&expandtab')" = "1" ]

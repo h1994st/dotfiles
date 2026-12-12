@@ -139,3 +139,29 @@ vimsh() {
   [ ! -e "$HOME/.vimrc" ]
   [ "$(cat "$HOME"/.dotfiles-backup/*/.vimrc)" = "distro" ]
 }
+
+@test "last list line without a newline is read" {
+  printf 'p %s %s' "$PLUGIN_URL" "$PLUGIN_C1" >"$DOTS_REPO/vim-plugins.txt"
+  run vimsh
+  [ "$status" -eq 0 ]
+  [ "$(git -C "$START/p" rev-parse HEAD)" = "$PLUGIN_C1" ]
+}
+
+@test "new clone with a bad commit is removed" {
+  write_plugin_list "p $PLUGIN_URL 1111111111111111111111111111111111111111"
+  run vimsh
+  [ "$status" -eq 1 ]
+  [ ! -e "$START/p" ]
+}
+
+@test "migrate dry run shows the vimrc link" {
+  write_plugin_list "p $PLUGIN_URL $PLUGIN_C1"
+  mkdir -p "$DOTS_REPO/home/.vim"
+  printf 'new\n' >"$DOTS_REPO/home/.vim/vimrc"
+  make_vim_conf_home
+  run vimsh --migrate -n
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"would ~/.vim/vimrc (new)"* ]] || false
+  [[ "$output" != *"skip"* ]] || false
+  [ ! -e "$HOME/.dotfiles-backup" ]
+}

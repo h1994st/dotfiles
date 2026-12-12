@@ -29,7 +29,8 @@ function! DotsMode() abort
   return get(g:dots_modes, mode(), mode())
 endfunction
 set laststatus=2
-set statusline=\ %{DotsMode()}\ \|\ %f%m%r%=%y\ \ %l:%c\ \ %p%%\
+" let, not set: no escapes, and an editor cannot strip the last space.
+let &statusline = ' %{DotsMode()} | %f%m%r%=%y  %l:%c  %p%% '
 
 " ---- General settings -----------------------------------------------------
 set number
@@ -73,6 +74,8 @@ if $USER ==# 'root' || exists('$SUDO_USER')
   set noundofile
   set nobackup
   set directory=/var/tmp//
+  " No root-owned ~/.viminfo, which later normal sessions cannot write.
+  set viminfofile=NONE
 else
   for s:dir in ['swap', 'backup', 'undo']
     if !isdirectory(expand('~/.vim/' . s:dir))
@@ -84,6 +87,20 @@ else
   set undodir=~/.vim/undo//
   set backup
   set undofile
+  " sudoedit edits a copy in /var/tmp. Keep no backup or undo copy of a temp
+  " file in ~/.vim, because it can be a copy of a file that only root reads.
+  set backupskip+=/var/tmp/*,/private/var/tmp/*
+  augroup dots_tempfiles
+    autocmd!
+    autocmd BufWritePre /tmp/*,/private/tmp/*,/var/tmp/*,/private/var/tmp/* setlocal noundofile
+    if !empty($TMPDIR)
+      " TMPDIR can end with / and, on macOS, start with a symlink (/var).
+      let s:tmp = substitute($TMPDIR, '/\+$', '', '')
+      for s:dir in uniq([s:tmp, resolve(s:tmp)])
+        execute 'autocmd BufWritePre' fnameescape(s:dir) . '/* setlocal noundofile'
+      endfor
+    endif
+  augroup END
 endif
 
 " ---- Plugins --------------------------------------------------------------

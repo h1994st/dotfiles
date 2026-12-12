@@ -19,10 +19,16 @@ has() { command -v "$1" >/dev/null 2>&1; }
 
 # shellcheck disable=SC2088 # a literal ~ for display
 check_links() {
-  local source rel target bad=0 count=0
+  local source rel target bad=0 count=0 old_vim=0
+  # dots link skips ~/.vim files on an old vim-conf setup; check_vim_conf
+  # reports that setup.
+  dots_is_vim_conf "$HOME/.vim" && old_vim=1
   while IFS= read -r source; do
     rel="${source#"$DOTS_REPO/home/"}"
     target="$HOME/$rel"
+    if [ "$old_vim" = 1 ]; then
+      case "$rel" in .vim/*) continue ;; esac
+    fi
     count=$((count + 1))
     if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
       continue
@@ -135,7 +141,7 @@ check_vim_plugins() {
     check_fail "missing $list"
     return 0
   fi
-  while read -r name _ commit _ <&3; do
+  while read -r name _ commit _ <&3 || [ -n "${name:-}" ]; do
     case "$name" in '' | '#'*) continue ;; esac
     dir="$HOME/.vim/pack/dots/start/$name"
     if [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)" != "$commit" ]; then

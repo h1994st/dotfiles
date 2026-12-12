@@ -132,3 +132,19 @@ doctor_fn() {
   run env DOTS_OS=darwin PATH="$STUBS:/usr/bin:/bin" bash -c ". '$DOTS_REPO/scripts/doctor.sh'; check_bundle" </dev/null
   [[ "$output" == *"Brewfile.macos"* ]] || false
 }
+
+@test "last plugin line without a newline is checked" {
+  make_plugin_repo p
+  printf 'p %s %s' "$PLUGIN_URL" "$PLUGIN_C1" >"$DOTS_REPO/vim-plugins.txt"
+  run doctor_fn check_vim_plugins
+  [[ "${lines[0]}" == fail* ]] || false
+}
+
+@test "vim-conf machine: links check skips the .vim files" {
+  mkdir -p "$DOTS_REPO/home/.vim"
+  printf 'new\n' >"$DOTS_REPO/home/.vim/vimrc"
+  make_vim_conf_home
+  bash "$DOTS_REPO/scripts/link.sh"
+  run doctor_fn check_links
+  [[ "${lines[0]}" == ok* ]] || false
+}

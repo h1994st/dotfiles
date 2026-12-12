@@ -60,6 +60,8 @@ install() {
       git -C "$dir" -c advice.detachedHead=false checkout -q "$commit"; then
       helptags "$dir"
     else
+      # Do not keep a clone at an unpinned commit.
+      rm -rf "$dir"
       fail "$name: cannot clone $url at $commit"
     fi
     return 0
@@ -106,7 +108,11 @@ if [ "$migrate" = 1 ]; then
     # shellcheck disable=SC2088 # a literal ~ for display
     move_to_backup "$HOME/.vim" "~/.vim (old vim-conf setup)"
   fi
-  bash "$DOTS_REPO/scripts/link.sh" ${dry_flag[@]+"${dry_flag[@]}"}
+  if [ "$DOTS_DRY_RUN" = 1 ] && dots_is_vim_conf "$HOME/.vim"; then
+    DOTS_VIM_MOVED=1 bash "$DOTS_REPO/scripts/link.sh" -n
+  else
+    bash "$DOTS_REPO/scripts/link.sh" ${dry_flag[@]+"${dry_flag[@]}"}
+  fi
 elif dots_is_vim_conf "$HOME/.vim"; then
   # shellcheck disable=SC2088 # a literal ~ for display
   dots_log skip "~/.vim: old vim-conf setup (run: dots vim --migrate)"
@@ -118,7 +124,8 @@ if [ ! -f "$list" ]; then
   exit 1
 fi
 
-while read -r name url commit _ <&3; do
+# "|| [ -n ... ]": also read a last line that has no newline.
+while read -r name url commit _ <&3 || [ -n "${name:-}" ]; do
   case "$name" in '' | '#'*) continue ;; esac
   if [ -z "${url:-}" ] || [ -z "${commit:-}" ]; then
     fail "bad line in vim-plugins.txt: $name"
