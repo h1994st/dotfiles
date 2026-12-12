@@ -24,7 +24,9 @@ clean_zsh() {
 @test "new shell with no tools prints no error" {
   run --separate-stderr clean_zsh -ic true
   [ "$status" -eq 0 ]
-  [ -z "$stderr" ] || { echo "stderr: $stderr"; false; }
+  # zsh itself prints this in CI, where there is no terminal. Our files do not.
+  errors=$(printf '%s\n' "$stderr" | grep -v "not interactive and can't open terminal" || true)
+  [ -z "$errors" ] || { echo "stderr: $errors"; false; }
 }
 
 @test "local file is sourced" {
