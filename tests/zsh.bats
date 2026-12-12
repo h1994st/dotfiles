@@ -54,3 +54,13 @@ clean_zsh() {
   run grep -c ngrok "$REPO_ROOT/home/.zshrc"
   [ "$output" = "0" ]
 }
+
+@test "Homebrew comes before /usr/local on macOS" {
+  [ -x /opt/homebrew/bin/brew ] || skip "needs Homebrew in /opt/homebrew"
+  run clean_zsh -ic 'print -l $path'
+  brew_line=$(printf '%s\n' "$output" | grep -nx '/opt/homebrew/bin' | head -1 | cut -d: -f1)
+  local_line=$(printf '%s\n' "$output" | grep -nx '/usr/local/bin' | head -1 | cut -d: -f1)
+  [ -n "$brew_line" ]
+  [ -n "$local_line" ]
+  [ "$brew_line" -lt "$local_line" ]
+}

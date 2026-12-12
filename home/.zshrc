@@ -2,6 +2,11 @@
 # Put machine settings in ~/.zshrc.local (Git does not track it).
 
 # ---- Homebrew ----------------------------------------------------------------
+# macOS: /usr/local first, so that Homebrew (added next) comes before it.
+if [[ $OSTYPE == darwin* ]]; then
+  export PATH="/usr/local/bin:/usr/local/sbin:$PATH"
+fi
+
 for brew_bin in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
   if [[ -x $brew_bin ]]; then
     eval "$("$brew_bin" shellenv)"
@@ -44,10 +49,9 @@ export EDITOR='vim'
 # Go
 export GOPATH=$HOME/GoWorkspace
 
-# macOS only
-if [[ $OSTYPE == darwin* ]]; then
-  export PATH="/usr/local/bin:/usr/local/sbin:$PATH"
-  [[ -d /opt/homebrew/opt/ruby/bin ]] && export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
+# macOS only: Homebrew Ruby before the system Ruby
+if [[ $OSTYPE == darwin* ]] && [[ -d /opt/homebrew/opt/ruby/bin ]]; then
+  export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
 fi
 
 # bun
